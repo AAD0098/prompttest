@@ -597,6 +597,30 @@ def _is_json(output: str, value: Any) -> AssertionResult:
     return AssertionResult("is_json", True, "ok")
 
 
+def _is_boolean(output: str, value: Any) -> AssertionResult:
+    if not isinstance(value, bool):
+        return AssertionResult(
+            "is_boolean",
+            False,
+            f"is_boolean expects a boolean (true/false), got {value!r}; "
+            f"output: {_preview(output)!r}",
+        )
+    is_boolean = output.strip().lower() in ("yes", "no", "true", "false")
+    if value and not is_boolean:
+        return AssertionResult(
+            "is_boolean",
+            False,
+            f"expected output to be yes, no, true, or false: {_preview(output)!r}",
+        )
+    if not value and is_boolean:
+        return AssertionResult(
+            "is_boolean",
+            False,
+            f"expected output not to be yes, no, true, or false: {_preview(output)!r}",
+        )
+    return AssertionResult("is_boolean", True, "ok")
+
+
 _NUMBER = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
 
 
@@ -866,6 +890,7 @@ _ASSERTIONS: dict[str, Callable[[str, Any], AssertionResult]] = {
     "one_of": _one_of,
     "not_one_of": _not_one_of,
     "is_json": _is_json,
+    "is_boolean": _is_boolean,
     "is_yaml": _is_yaml,
     "is_number": _is_number,
     "json_has": _json_has,
