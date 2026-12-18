@@ -19,6 +19,46 @@ def test_lint_examples_passes(capsys):
     assert "2 file(s)" in capsys.readouterr().out
 
 
+def test_is_boolean_runs_through_yaml_and_lint(tmp_path, capsys):
+    path = tmp_path / "prompttest.yaml"
+    path.write_text(
+        """
+prompt: Answer yes or no.
+provider: mock
+cases:
+  - name: boolean
+    response: " NO "
+    expect:
+      - is_boolean: true
+  - name: inverted
+    response: "not sure"
+    expect:
+      - is_boolean: false
+  - name: extra-words
+    response: "yes please"
+    expect:
+      - is_boolean: true
+  - name: invalid-argument
+    response: "yes"
+    expect:
+      - is_boolean: "false"
+""",
+        encoding="utf-8",
+    )
+    assert main(["lint", str(path)]) == 0
+    capsys.readouterr()
+    assert main(["run", str(path), "--reporter", "json"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["summary"]["passed"] == 2
+    assert report["summary"]["failed"] == 2
+    assert report["summary"]["errors"] == 0
+    assert [row["status"] for row in report["results"]] == [
+        "pass", "pass", "fail", "fail",
+    ]
+    assert "yes please" in report["results"][2]["assertions"][0]["message"]
+    assert "expects a boolean" in report["results"][3]["assertions"][0]["message"]
+
+
 def test_quiet_examples_print_summary_only(capsys):
     assert main(["run", "examples", "--quiet"]) == 0
     lines = capsys.readouterr().out.strip().splitlines()

@@ -172,6 +172,31 @@ def test_is_json_and_fenced_json():
     _fail("is_json", '{"a": 1}', False)
 
 
+def test_is_boolean():
+    for output in ("yes", "NO", " True ", "\tFaLsE\n"):
+        _ok("is_boolean", output, True)
+        _fail("is_boolean", output, False, match="expected output not to be")
+    for output in ("y", "1", "Yes.", "yes please", "yes, it is", "", "   "):
+        _fail("is_boolean", output, True, match="expected output to be")
+        _ok("is_boolean", output, False)
+
+
+def test_is_boolean_failure_includes_output_preview():
+    _fail("is_boolean", "yes please", True, match="'yes please'")
+    _fail("is_boolean", "NO", False, match="'NO'")
+
+
+def test_is_boolean_rejects_non_boolean_arguments():
+    for value in ("true", "false", "", 1, 0, None, [], {}):
+        _fail("is_boolean", "yes", value, match="expects a boolean")
+
+
+def test_is_boolean_in_known_assertions():
+    from prompttest.assertions import KNOWN_ASSERTIONS
+
+    assert "is_boolean" in KNOWN_ASSERTIONS
+
+
 def test_is_number():
     _ok("is_number", "42", True)
     _ok("is_number", "-3.5", True)
