@@ -110,7 +110,7 @@ def load_suite(path: Path) -> Suite:
     path = Path(path)
     try:
         raw_text = path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise SuiteLoadError(f"Cannot read {path}: {exc}") from exc
 
     try:
@@ -174,8 +174,8 @@ def _load_prompt(data: dict[str, Any], path: Path) -> str:
             return _expand_env(
                 prompt_path.read_text(encoding="utf-8"), path, "prompt_file"
             )
-        except OSError as exc:
-            raise SuiteLoadError(f"{path}: cannot read prompt file: {exc}") from exc
+        except (OSError, UnicodeDecodeError) as exc:
+            raise SuiteLoadError(f"{path}: cannot read prompt file {prompt_path}: {exc}") from exc
 
     prompt = data["prompt"]
     if not isinstance(prompt, str) or not prompt.strip():
