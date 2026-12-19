@@ -153,6 +153,19 @@ def test_init_reports_file_in_parent_path(tmp_path: Path, capsys):
     assert blocker.read_text(encoding="utf-8") == "keep me"
 
 
+@pytest.mark.parametrize("filename", ["prompttest.yaml", "prompt.md"])
+def test_init_reports_write_error(tmp_path: Path, capsys, filename):
+    target = tmp_path / filename
+    target.mkdir()
+
+    assert main(["init", str(tmp_path), "--force"]) == 2
+
+    captured = capsys.readouterr()
+    assert f"{target}: cannot write" in captured.err
+    assert "Traceback" not in captured.err
+    assert not captured.out
+
+
 def test_init_and_run(tmp_path: Path, capsys, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert main(["init"]) == 0
