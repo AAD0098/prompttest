@@ -480,3 +480,28 @@ def test_invalid_utf8_prompt_file_reports_its_path(tmp_path: Path):
     assert str(suite) in str(exc_info.value)
     assert str(prompt) in str(exc_info.value)
     assert isinstance(exc_info.value.__cause__, UnicodeDecodeError)
+
+
+@pytest.mark.parametrize("value", ["[]", '""', "false", "0"])
+def test_case_vars_rejects_falsy_non_mappings(tmp_path, value):
+    path = _write(tmp_path / "prompttest.yaml", f"""
+prompt: go
+cases:
+  - name: one
+    vars: {value}
+    expect: []
+""")
+    with pytest.raises(SuiteLoadError, match=r"cases\[0\].*vars must be a mapping"):
+        load_suite(path)
+
+
+@pytest.mark.parametrize("field", ["", "vars: null", "vars: {}"])
+def test_case_vars_defaults_to_empty_mapping(tmp_path, field):
+    path = _write(tmp_path / "prompttest.yaml", f"""
+prompt: go
+cases:
+  - name: one
+    {field}
+    expect: []
+""")
+    assert load_suite(path).cases[0].vars == {}

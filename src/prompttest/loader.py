@@ -455,7 +455,9 @@ def _load_cases(raw: Any, path: Path, *, default_repeat: int = 1,
         if not isinstance(pattern, str) or not pattern.strip():
             raise SuiteLoadError(f"{loc}: name is required")
 
-        base_variables = item.get("vars") or {}
+        base_variables = item.get("vars")
+        if base_variables is None:
+            base_variables = {}
         if not isinstance(base_variables, dict):
             raise SuiteLoadError(f"{loc}: vars must be a mapping")
         base_variables = _expand_env_in(base_variables, path, f"{loc}: vars")
