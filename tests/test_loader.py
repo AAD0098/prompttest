@@ -419,3 +419,23 @@ cases:
     ) as excinfo:
         load_suite(path)
     assert "prompt" in str(excinfo.value)
+
+
+def test_invalid_utf8_suite_reports_its_path(tmp_path: Path):
+    path = tmp_path / "tests.yaml"
+    path.write_bytes(b"prompt: \xff\n")
+    with pytest.raises(SuiteLoadError) as exc_info:
+        load_suite(path)
+    assert str(path) in str(exc_info.value)
+    assert isinstance(exc_info.value.__cause__, UnicodeDecodeError)
+
+
+def test_invalid_utf8_prompt_file_reports_its_path(tmp_path: Path):
+    prompt = tmp_path / "prompt.md"
+    prompt.write_bytes(b"Say \xff.")
+    suite = _write(tmp_path / "tests.yaml", "prompt_file: prompt.md\ncases: []\n")
+    with pytest.raises(SuiteLoadError) as exc_info:
+        load_suite(suite)
+    assert str(suite) in str(exc_info.value)
+    assert str(prompt) in str(exc_info.value)
+    assert isinstance(exc_info.value.__cause__, UnicodeDecodeError)
