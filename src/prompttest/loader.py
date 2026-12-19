@@ -377,10 +377,9 @@ def _load_repeat(value: Any, loc: str) -> int:
 def _load_pass_threshold(value: Any, loc: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise SuiteLoadError(f"{loc}: pass_threshold must be a fraction above 0 and up to 1")
-    threshold = float(value)
-    if not math.isfinite(threshold) or not 0 < threshold <= 1:
+    if not 0 < value <= 1:
         raise SuiteLoadError(f"{loc}: pass_threshold must be a fraction above 0 and up to 1")
-    return threshold
+    return float(value)
 
 
 def _repeat_pair(item: dict[str, Any], loc: str, default_repeat: int, default_threshold: float) -> tuple[int, float]:
