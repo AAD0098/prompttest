@@ -61,6 +61,7 @@ def discover_suite_files(paths: Iterable[Path]) -> list[Path]:
     """Expand files and directories into a de-duplicated list of suite files."""
     found: list[Path] = []
     seen: set[Path] = set()
+    searched_paths: list[Path] = []
 
     def _add(path: Path) -> None:
         resolved = path.resolve()
@@ -70,6 +71,7 @@ def discover_suite_files(paths: Iterable[Path]) -> list[Path]:
 
     for raw in paths:
         path = Path(raw)
+        searched_paths.append(path)
         if not path.exists():
             raise SuiteLoadError(f"Path does not exist: {path}")
         if path.is_file():
@@ -90,7 +92,7 @@ def discover_suite_files(paths: Iterable[Path]) -> list[Path]:
                 _add(candidate)
 
     if not found:
-        searched = ", ".join(str(p) for p in paths) or "."
+        searched = ", ".join(str(path) for path in searched_paths) or "."
         raise SuiteLoadError(
             "No suite files found under "
             f"{searched}. Looked for prompttest.yaml, tests.yaml, "

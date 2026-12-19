@@ -184,6 +184,18 @@ def test_discover_skips_venv_and_finds_named_files(tmp_path: Path):
     assert found == {"tests.yaml", "custom.prompttest.yaml"}
 
 
+def test_discover_reports_paths_from_one_shot_iterable(tmp_path: Path):
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+
+    with pytest.raises(SuiteLoadError) as error:
+        discover_suite_files(iter((first, second)))
+
+    assert f"No suite files found under {first}, {second}." in str(error.value)
+
+
 def test_missing_path_raises(tmp_path: Path):
     with pytest.raises(SuiteLoadError, match="does not exist"):
         discover_suite_files([tmp_path / "missing"])
