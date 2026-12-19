@@ -49,6 +49,36 @@ cases:
     assert load_suite(path).provider.timeout == expected
 
 
+@pytest.mark.parametrize("value", [".nan", ".inf", "-.inf", "'not-a-number'"])
+def test_provider_temperature_rejects_non_finite_values(tmp_path, value):
+    path = _write(tmp_path / "tests.yaml", f"""
+prompt: go
+provider: {{name: mock, temperature: {value}}}
+cases:
+  - name: one
+    expect: []
+""")
+    with pytest.raises(SuiteLoadError, match=r"provider\.temperature.*finite"):
+        load_suite(path)
+
+
+@pytest.mark.parametrize(("provider", "expected"), [
+    ("{name: mock}", 0.0),
+    ("{name: mock, temperature: 0.7}", 0.7),
+    ("{name: mock, temperature: '0.25'}", 0.25),
+    ("{name: mock, temperature: 0}", 0.0),
+])
+def test_provider_temperature_default_and_finite_values(tmp_path, provider, expected):
+    path = _write(tmp_path / "tests.yaml", f"""
+prompt: go
+provider: {provider}
+cases:
+  - name: one
+    expect: []
+""")
+    assert load_suite(path).provider.temperature == expected
+
+
 def test_case_timeout_is_optional_and_inherited_by_expanded_rows(tmp_path):
     _write(tmp_path / "rows.jsonl", '{"id": 1}\n{"id": 2}\n')
     path = _write(tmp_path / "prompttest.yaml", """

@@ -233,10 +233,12 @@ def _load_provider(raw: Any, path: Path) -> ProviderConfig:
     temperature = raw.get("temperature", 0.0)
     try:
         temperature = float(temperature)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise SuiteLoadError(
-            f"{path}: `provider.temperature` must be a number"
+            f"{path}: `provider.temperature` must be a finite number"
         ) from exc
+    if not math.isfinite(temperature):
+        raise SuiteLoadError(f"{path}: `provider.temperature` must be a finite number")
 
     timeout = raw.get("timeout", 30.0)
     try:
