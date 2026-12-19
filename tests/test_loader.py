@@ -20,6 +20,35 @@ cases:
         load_suite(path)
 
 
+@pytest.mark.parametrize("value", ["0", "-1", ".inf", "-.inf", ".nan"])
+def test_provider_timeout_requires_positive_finite_seconds(tmp_path, value):
+    path = _write(tmp_path / "tests.yaml", f"""
+prompt: go
+provider: {{name: mock, timeout: {value}}}
+cases:
+  - name: one
+    expect: []
+""")
+    with pytest.raises(SuiteLoadError, match=r"provider.timeout.*positive.*finite"):
+        load_suite(path)
+
+
+@pytest.mark.parametrize(("provider", "expected"), [
+    ("{name: mock}", 30.0),
+    ("{name: mock, timeout: 2.5}", 2.5),
+    ("{name: mock, timeout: '3'}", 3.0),
+])
+def test_provider_timeout_default_and_positive_values(tmp_path, provider, expected):
+    path = _write(tmp_path / "tests.yaml", f"""
+prompt: go
+provider: {provider}
+cases:
+  - name: one
+    expect: []
+""")
+    assert load_suite(path).provider.timeout == expected
+
+
 def test_case_timeout_is_optional_and_inherited_by_expanded_rows(tmp_path):
     _write(tmp_path / "rows.jsonl", '{"id": 1}\n{"id": 2}\n')
     path = _write(tmp_path / "prompttest.yaml", """

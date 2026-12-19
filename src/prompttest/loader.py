@@ -239,8 +239,12 @@ def _load_provider(raw: Any, path: Path) -> ProviderConfig:
     timeout = raw.get("timeout", 30.0)
     try:
         timeout = float(timeout)
-    except (TypeError, ValueError) as exc:
-        raise SuiteLoadError(f"{path}: `provider.timeout` must be a number") from exc
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise SuiteLoadError(
+            f"{path}: `provider.timeout` must be a positive finite number"
+        ) from exc
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise SuiteLoadError(f"{path}: `provider.timeout` must be a positive finite number")
 
     default_env = (
         "ANTHROPIC_API_KEY" if name.strip().lower() in {"anthropic", "claude"} else "OPENAI_API_KEY"
