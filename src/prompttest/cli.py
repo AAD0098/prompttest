@@ -393,8 +393,11 @@ def _cmd_init(args: argparse.Namespace) -> int:
             raise SuiteLoadError(
                 "already exists: " + ", ".join(existing) + " (pass --force to overwrite)"
             )
-    suite_path.write_text(_INIT_SUITE, encoding="utf-8")
-    prompt_path.write_text(_INIT_PROMPT, encoding="utf-8")
+    for path, content in ((suite_path, _INIT_SUITE), (prompt_path, _INIT_PROMPT)):
+        try:
+            path.write_text(content, encoding="utf-8")
+        except OSError as exc:
+            raise SuiteLoadError(f"{path}: cannot write file: {exc}") from exc
     print(f"Wrote {suite_path} and {prompt_path}")
     print("Run: prompttest run " + (str(directory) if str(directory) != "." else ""))
     return 0
