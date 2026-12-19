@@ -12,7 +12,7 @@ This is intentionally small: YAML suites, a fixed set of assertions, mock / Open
 
 ## Install
 
-Python 3.10 or newer:
+Python 3.10 or newer. The PyPI package named `prompttest` is a different project. Install this project from GitHub.
 
 ```bash
 git clone https://github.com/metraflaxtech-png/prompttest.git
@@ -20,10 +20,16 @@ cd prompttest
 pip install -e .
 ```
 
-Or without cloning:
+To install the latest code from the main branch without cloning:
 
 ```bash
 pip install git+https://github.com/metraflaxtech-png/prompttest.git
+```
+
+To install the stable GitHub release:
+
+```bash
+python -m pip install 'git+https://github.com/metraflaxtech-png/prompttest.git@v0.5.0'
 ```
 
 ## Quick start
